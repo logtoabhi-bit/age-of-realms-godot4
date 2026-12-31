@@ -25,7 +25,7 @@ func setup(p_world: MainWorld, p_sel: SelectionManager, p_cam: RTSCamera) -> voi
 	world_ref = p_world
 	sel_mgr = p_sel
 	cam_rig = p_cam
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	_build_top_bar()
@@ -54,13 +54,19 @@ func _make_panel_style(bg: Color, border: Color) -> StyleBoxFlat:
 
 func _build_top_bar() -> void:
 	var bar := PanelContainer.new()
-	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	bar.offset_bottom = 44
+	bar.anchor_left = 0.0
+	bar.anchor_right = 1.0
+	bar.anchor_top = 0.0
+	bar.anchor_bottom = 0.0
+	bar.offset_left = 0.0
+	bar.offset_right = 0.0
+	bar.offset_top = 0.0
+	bar.offset_bottom = 44.0
 	bar.add_theme_stylebox_override("panel", _make_panel_style(Color(0.11, 0.09, 0.07, 0.95), Color(0.75, 0.58, 0.25)))
 	add_child(bar)
 
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 18)
+	hbox.add_theme_constant_override("separation", 14)
 	bar.add_child(hbox)
 
 	_res_label = Label.new()
@@ -98,12 +104,15 @@ func _build_top_bar() -> void:
 
 func _build_scoreboard() -> void:
 	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	panel.offset_left = -220
-	panel.offset_right = -12
-	panel.offset_top = -252
-	panel.offset_bottom = -194
-	panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.09, 0.08, 0.06, 0.85), Color(0.72, 0.56, 0.26)))
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.offset_left = -220.0
+	panel.offset_right = -12.0
+	panel.offset_top = -254.0
+	panel.offset_bottom = -194.0
+	panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.09, 0.08, 0.06, 0.88), Color(0.72, 0.56, 0.26)))
 	add_child(panel)
 
 	_score_label = Label.new()
@@ -112,16 +121,23 @@ func _build_scoreboard() -> void:
 
 func _build_toast() -> void:
 	_toast_label = Label.new()
-	_toast_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_toast_label.offset_left = 14
-	_toast_label.offset_top = 54
+	_toast_label.anchor_left = 0.0
+	_toast_label.anchor_top = 0.0
+	_toast_label.offset_left = 14.0
+	_toast_label.offset_top = 52.0
 	_toast_label.add_theme_color_override("font_color", Color(0.98, 0.86, 0.50))
 	add_child(_toast_label)
 
 func _build_bottom_dock() -> void:
 	var dock := PanelContainer.new()
-	dock.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	dock.offset_top = -184
+	dock.anchor_left = 0.0
+	dock.anchor_right = 1.0
+	dock.anchor_top = 1.0
+	dock.anchor_bottom = 1.0
+	dock.offset_left = 0.0
+	dock.offset_right = 0.0
+	dock.offset_top = -182.0
+	dock.offset_bottom = 0.0
 	dock.add_theme_stylebox_override("panel", _make_panel_style(Color(0.10, 0.08, 0.06, 0.96), Color(0.76, 0.60, 0.28)))
 	add_child(dock)
 
@@ -129,16 +145,16 @@ func _build_bottom_dock() -> void:
 	hbox.add_theme_constant_override("separation", 10)
 	dock.add_child(hbox)
 
-	# Bottom-Left: Command Grid (3x5 AoE2 Card)
+	# Bottom-Left: Command Grid (AoE2 Card)
 	var cmd_panel := PanelContainer.new()
-	cmd_panel.custom_minimum_size = Vector2(430, 0)
+	cmd_panel.custom_minimum_size = Vector2(440, 0)
 	cmd_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.13, 0.11, 0.09, 0.96), Color(0.55, 0.43, 0.20)))
 	hbox.add_child(cmd_panel)
 
 	_cmd_grid = GridContainer.new()
 	_cmd_grid.columns = 4
-	_cmd_grid.add_theme_constant_override("h_separation", 5)
-	_cmd_grid.add_theme_constant_override("v_separation", 5)
+	_cmd_grid.add_theme_constant_override("h_separation", 6)
+	_cmd_grid.add_theme_constant_override("v_separation", 6)
 	cmd_panel.add_child(_cmd_grid)
 
 	# Bottom-Center: Selection Inspector
@@ -164,7 +180,7 @@ func _build_bottom_dock() -> void:
 	_minimap_rect.texture = _minimap_tex
 	_minimap_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_minimap_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_minimap_rect.custom_minimum_size = Vector2(160, 160)
+	_minimap_rect.custom_minimum_size = Vector2(160, 152)
 	_minimap_rect.gui_input.connect(_on_minimap_input)
 	mini_panel.add_child(_minimap_rect)
 

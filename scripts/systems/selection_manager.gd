@@ -25,7 +25,7 @@ func setup(p_world: Node, p_cam: RTSCamera) -> void:
 	world_ref = p_world
 	camera_rig = p_cam
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	_ghost_mesh = MeshInstance3D.new()
 	var mat := StandardMaterial3D.new()

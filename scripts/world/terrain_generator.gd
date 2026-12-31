@@ -87,13 +87,15 @@ func build_world(nav_region: NavigationRegion3D, fog: FogOfWar, seed_val: int = 
 	water_mi.material_override = w_mat
 	add_child(water_mi)
 
-	# Bake Godot 4 NavigationMesh on the generated terrain!
+	# Bake Godot 4 NavigationMesh from static colliders matching default map cell_size (0.25)
 	var nav_mesh := NavigationMesh.new()
-	nav_mesh.agent_radius = 0.65
-	nav_mesh.agent_height = 2.2
-	nav_mesh.agent_max_slope = 38.0
-	nav_mesh.cell_size = 0.45
+	nav_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nav_mesh.geometry_collision_mask = 1
+	nav_mesh.cell_size = 0.25
 	nav_mesh.cell_height = 0.25
+	nav_mesh.agent_radius = 0.5
+	nav_mesh.agent_height = 2.0
+	nav_mesh.agent_max_slope = 38.0
 	nav_region.navigation_mesh = nav_mesh
 	nav_region.bake_navigation_mesh(false)
 

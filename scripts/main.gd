@@ -66,6 +66,77 @@ func _ready() -> void:
 
 	_populate_skirmish()
 
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--capture="):
+			_run_snapshot_capture(arg.trim_prefix("--capture="))
+			break
+
+func _run_snapshot_capture(out_dir: String) -> void:
+	# Shot 1: Starting Settlement (Town Center selected)
+	jump_to_town_center()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().create_timer(0.35).timeout
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join("godot_shot_1_start.png"))
+
+	# Shot 2: Active Economy & Construction (Villagers gathering & building Barracks + House)
+	var base: Vector3 = terrain_gen.player_base_pos
+	var p_vils: Array = get_all_units().filter(func(u: RTSUnit) -> bool: return is_instance_valid(u) and u.team == "player" and u.unit_type == "villager")
+	var tree: ResourceNode = find_nearest_resource(base, "wood", 45.0)
+	if p_vils.size() > 0 and tree != null:
+		(p_vils[0] as RTSUnit).command_gather(tree)
+	var house_pos := base + Vector3(-8.0, 0.0, 6.0)
+	var rax_pos := base + Vector3(8.5, 0.0, 6.5)
+	place_building("player", "house", house_pos, [p_vils[1]] if p_vils.size() > 1 else [])
+	place_building("player", "barracks", rax_pos, [p_vils[2]] if p_vils.size() > 2 else [])
+	for b in get_all_buildings():
+		if b.team == "player" and b.building_type == "town_center":
+			b.queue_unit("villager")
+			b.queue_tech("loom")
+			selection_mgr.select_building(b)
+	await get_tree().create_timer(1.8).timeout
+	fog_of_war.update_fog(get_all_units(), get_all_buildings())
+	await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join("godot_shot_2_economy.png"))
+
+	# Shot 3: Castle Age Fortress & Skirmish Battle
+	GameState.complete_age_advance("player", 3)
+	var battle_center := base + Vector3(14.0, 0.0, -10.0)
+	spawn_building("player", "castle", battle_center + Vector3(-7.0, 0.0, 4.0), true)
+	spawn_building("player", "watch_tower", battle_center + Vector3(-3.0, 0.0, -5.0), true)
+	var p_army: Array[RTSUnit] = []
+	for i in range(4):
+		p_army.append(spawn_unit("player", "knight", battle_center + Vector3(-2.5 + i * 1.6, 0.0, 2.0)))
+	for i in range(4):
+		p_army.append(spawn_unit("player", "longbowman", battle_center + Vector3(-3.5 + i * 1.5, 0.0, 5.2)))
+	p_army.append(spawn_unit("player", "ram", battle_center + Vector3(0.5, 0.0, 0.5)))
+
+	var enemy_army: Array[RTSUnit] = []
+	for i in range(5):
+		enemy_army.append(spawn_unit("ai", "militia", battle_center + Vector3(4.0 + i * 1.5, 0.0, -4.5)))
+	for i in range(3):
+		enemy_army.append(spawn_unit("ai", "knight", battle_center + Vector3(6.0 + i * 1.8, 0.0, -7.0)))
+	spawn_building("ai", "watch_tower", battle_center + Vector3(9.5, 0.0, -8.0), true)
+
+	for u in p_army:
+		u.command_attack_unit(enemy_army[0])
+	for e in enemy_army:
+		e.command_attack_unit(p_army[0])
+
+	selection_mgr.clear_selection()
+	for u in p_army:
+		u.set_selected(true)
+		selection_mgr.selected_units.append(u)
+	selection_mgr.selection_changed.emit()
+
+	camera_rig.focus_on(battle_center)
+	fog_of_war.update_fog(get_all_units(), get_all_buildings())
+	await get_tree().create_timer(1.6).timeout
+	fog_of_war.update_fog(get_all_units(), get_all_buildings())
+	await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join("godot_shot_3_battle.png"))
+	get_tree().quit()
+
 func _setup_lighting() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "SunLight"
